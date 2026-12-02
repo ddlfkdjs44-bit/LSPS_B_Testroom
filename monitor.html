@@ -83,8 +83,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 <body>
 <div class="top">
   <h1>시험일정 · A동 / B동</h1>
-  <div class="nav"><button id="prev">‹</button><button id="today">오늘</button><button id="next">›</button></div>
-  <div class="legend"><span class="lg self">자체 · 완성검사</span><span class="lg fat">입회 · FAT</span></div>
+    <div class="legend"><span class="lg self">자체 · 완성검사</span><span class="lg fat">입회 · FAT</span></div>
 </div>
 <div class="wrap">
   <section class="pn" id="pnA"></section>
@@ -196,12 +195,17 @@ function render(s){
     const days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(ws.getDate()+i);return d;});
     const wsK=ymd(days[0]),weK=ymd(days[6]);
     let segs=[];
+    const inM=days.map(d=>d.getMonth()===m);
+    const mFirst=ymd(new Date(y,m,1)),mLast=ymd(new Date(y,m+1,0));
     s.events.forEach(e=>{
       const st=e.date,en=e.endDate||e.date;
-      if(en<wsK||st>weK)return;
-      const a=st<wsK?0:days.findIndex(d=>ymd(d)===st);
-      const b=en>weK?6:days.findIndex(d=>ymd(d)===en);
-      segs.push({e,a,b,cl:st<wsK,cr:en>weK,k:KINDS.indexOf(kindOf(e))});
+      if(en<wsK||st>weK||en<mFirst||st>mLast)return;
+      let a=st<wsK?0:days.findIndex(d=>ymd(d)===st);
+      let b=en>weK?6:days.findIndex(d=>ymd(d)===en);
+      while(a<=b&&!inM[a])a++;
+      while(b>=a&&!inM[b])b--;
+      if(a>b)return;
+      segs.push({e,a,b,cl:st<wsK||st<mFirst,cr:en>weK||en>mLast,k:KINDS.indexOf(kindOf(e))});
     });
     segs.sort((x,y)=>x.k-y.k||x.a-y.a||(y.b-y.a)-(x.b-x.a));
     const lanes=[];const hid=Array(7).fill(0);
@@ -216,7 +220,7 @@ function render(s){
     const shownSegs=segs.filter(sg=>sg.l+sg.h<=cap);
     segs.filter(sg=>sg.l+sg.h>cap).forEach(sg=>{for(let i=sg.a;i<=sg.b;i++)hid[i]++;});
     html+=`<div class="wk${(wsK<=today&&today<=weK)?' cur':''}"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
-      return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]?' hol':''}${k<today?' past':''}"><div class="n"><span class="dn">${d.getDate()}</span>${HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
+      return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]&&d.getMonth()===m?' hol':''}${k<today&&d.getMonth()===m?' past':''}"><div class="n">${d.getMonth()!==m?'':`<span class="dn">${d.getDate()}</span>`}${d.getMonth()!==m?'':HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
       shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${(sg.e.endDate||sg.e.date)<today?' done':''}${sg.h>1?' two':''}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}/span ${sg.h}" data-k="${esc(sg.e.id||sg.e.title+sg.e.date)}" data-span="${sg.b-sg.a+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
   }
   const upd=s.updated?`${pad(s.updated.getHours())}:${pad(s.updated.getMinutes())} 갱신`:'';
@@ -254,18 +258,10 @@ function fitBars(root){
 
 const renderAll=()=>SIDES.forEach(render);
 const bump=()=>{lastTouch=Date.now();};
-document.getElementById('prev').onclick=()=>{view.setMonth(view.getMonth()-1);bump();renderAll();};
-document.getElementById('next').onclick=()=>{view.setMonth(view.getMonth()+1);bump();renderAll();};
-document.getElementById('today').onclick=()=>{view=new Date();view.setDate(1);bump();renderAll();};
-
 SIDES.forEach(load);
 setInterval(()=>SIDES.forEach(s=>{if(s.ready)load(s);}),POLL_MS);
-/* 날짜가 바뀌거나 오래 방치되면 이번 달로 복귀 */
-setInterval(()=>{
-  const now=new Date();
-  if(Date.now()-lastTouch>IDLE_RESET_MS&&(view.getMonth()!==now.getMonth()||view.getFullYear()!==now.getFullYear())){view=new Date();view.setDate(1);}
-  renderAll();
-},60*1000);
+/* 항상 이번 달만 표시. 매분 확인해서 달이 바뀌면 자동 전환 */
+setInterval(()=>{view=new Date();view.setDate(1);renderAll();},60*1000);
 </script>
 </body>
 </html>
