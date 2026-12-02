@@ -210,8 +210,19 @@ function render(s){
     const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--nh)';wk.appendChild(probe);const nh=probe.offsetHeight;
     probe.style.height='var(--rh)';const rh=probe.offsetHeight;probe.style.height='var(--rg)';const rg=probe.offsetHeight;probe.remove();
     const c=Math.max(1,Math.floor((wk.clientHeight-nh-rh*0.9)/(rh+rg)));
-    if(c!==s.cap){s.cap=c;s._m=true;render(s);s._m=false;}
+    if(c!==s.cap){s.cap=c;s._m=true;render(s);s._m=false;return;}
   }
+  fitBars(s.root);
+}
+/* 글자가 막대보다 길면 글자 크기를 줄여서 맞춤 (최소 58%까지) */
+function fitBars(root){
+  root.querySelectorAll('.c').forEach(c=>{
+    if(c.scrollWidth<=c.clientWidth+1)return;
+    const base=parseFloat(getComputedStyle(c).fontSize),min=Math.max(8,base*0.58);
+    let f=base;
+    while(f>min&&c.scrollWidth>c.clientWidth+1){f-=0.5;c.style.fontSize=f+'px';}
+    if(c.scrollWidth>c.clientWidth+1){c.style.letterSpacing='-0.04em';}
+  });
 }
 
 const renderAll=()=>SIDES.forEach(render);
