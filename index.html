@@ -1761,6 +1761,15 @@ function weekSegs(wsNum,weNum){
   segs.sort((a,b)=>a.startCol-b.startCol||(b.endCol-b.startCol)-(a.endCol-a.startCol)||(a.ms?1:0)-(b.ms?1:0)||a.e.date.localeCompare(b.e.date));
   return segs;
 }
+/* 조립예정/출하예정 막대에서는 제목 속 'FAT', '자체시험'을 빼고 보여줌 (원본 제목은 그대로) */
+function dispTitle(e){
+  const t0=e.title||'';const k=evKind(e);if(!k)return t0;
+  let t=t0;
+  if(k.lbl==='FAT')t=t.replace(/\(\s*FAT\s*\)/gi,'').replace(/FAT/gi,'');
+  else if(k.lbl==='자체')t=t.replace(/자체\s*시험|자체\s*검사|자체/g,'');
+  t=t.replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^[\s,·\-:/]+|[\s,·\-:/]+$/g,'');
+  return t||t0;
+}
 function evKind(e){const t=e.title||'';return EV_KINDS.find(k=>k.re.test(t))||null;}
 function kbadgeHtml(e){const k=evKind(e);return k?`<span class="kbadge" style="background:${k.bg};color:${k.fg}">${k.lbl}</span>`:'';}
 let hiddenProj=[];try{hiddenProj=JSON.parse(localStorage.getItem('lsps_hidden_proj_B')||'[]');if(!Array.isArray(hiddenProj))hiddenProj=[];}catch(_){hiddenProj=[];}
@@ -2607,7 +2616,7 @@ function renderWeek(weekStart,curMonth){
     const bc=tot?`<span class="bc">${done}/${tot}</span>`:'';
     const cls=`ebar ${sg.contL?'contL':''} ${sg.contR?'contR':''} ${allDone?'alldone':''}`;
     const label=(sg.contL&&sg.startCol===0?'‹ ':'')+esc(sg.e.title||'(제목 없음)')+(sg.contR?' ›':'');
-    if(sg.ms){bars+=`<div class="ebar ms" style="left:${left};width:${width};top:${top}px;background:${projColor(sg.e.projectId)}" onclick="event.stopPropagation();openEvent('${sg.e.id}')">${msBadge(sg.ms)}${esc(sg.e.title||'(제목 없음)')}</div>`;return;}
+    if(sg.ms){bars+=`<div class="ebar ms" style="left:${left};width:${width};top:${top}px;background:${projColor(sg.e.projectId)}" onclick="event.stopPropagation();openEvent('${sg.e.id}')">${msBadge(sg.ms)}${esc(dispTitle(sg.e)||'(제목 없음)')}</div>`;return;}
     bars+=`<div class="${cls}" style="left:${left};width:${width};top:${top}px;background:${projColor(sg.e.projectId)}" onclick="event.stopPropagation();openEvent('${sg.e.id}')">${bc}${kbadgeHtml(sg.e)}${label}</div>`;
   });
   return `<div class="week">${cells}<div class="bars">${bars}</div></div>`;
@@ -2694,7 +2703,7 @@ function buildCalCanvasWide(){
       ctx.fillStyle='#fff'; ctx.font=`600 13px ${FONT}`;
       ctx.textAlign='left';
       const label=(sg.contL&&sg.startCol===0?'‹ ':'')+(sg.e.title||'(제목 없음)')+(sg.contR?' ›':'');
-      if(sg.ms){ctx.fillText('['+sg.ms.lbl+'] '+(sg.e.title||'(제목 없음)'), x+11, yb+(BARH-6)/2+4.5, w-20);}
+      if(sg.ms){ctx.fillText('['+sg.ms.lbl+'] '+(dispTitle(sg.e)||'(제목 없음)'), x+11, yb+(BARH-6)/2+4.5, w-20);}
       else{const k=evKind(sg.e);ctx.fillText((k?'['+k.lbl+'] ':'')+label, x+11, yb+(BARH-6)/2+4.5, w-20);}
     });
     y0+=wk.h+GAP;
