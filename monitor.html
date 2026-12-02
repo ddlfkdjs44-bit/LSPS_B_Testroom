@@ -7,9 +7,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--nh:max(20px,1.5vw);--rh:max(16px,1.3vw);--rg:max(2px,.15vw);
-  --bg:#eef1f5;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#dde3ea;
+  --bg:#c9d3e0;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#aebacb;
   --sun:#d6382f;--sat:#1f6fd6;
-  --self-bg:#e3e7ec;--self-fg:#2b3642;
+  --self-bg:#5d7189;--self-fg:#fff;
   --ib-bg:#1f6fd6;--fat-bg:#d6382f;
   --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 }
@@ -21,13 +21,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .legend{display:flex;gap:.6vw;margin-left:auto;align-items:center}
 .lg{font-size:max(12px,.85vw);font-weight:700;padding:.25vw .7vw;border-radius:.4vw}
 .lg.self{background:var(--self-bg);color:var(--self-fg)}
-.lg.ib{background:var(--ib-bg);color:#fff}
 .lg.fat{background:var(--fat-bg);color:#fff}
 .nav{display:flex;gap:.4vw}
 .nav button{font:inherit;font-weight:700;font-size:max(12px,.85vw);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.4vw;padding:.3vw .8vw;cursor:pointer}
 .nav button:hover{background:#f3f6f9}
 .wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.8vw;padding:0 1.2vw 1.2vw}
-.pn{background:var(--panel);border:1px solid var(--line);border-radius:.8vw;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.pn{background:var(--panel);border:1px solid #9fadc0;box-shadow:0 .3vw 1vw rgba(30,50,80,.18);border-radius:.8vw;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .ph{display:flex;align-items:baseline;gap:.8vw;padding:.7vw 1vw .4vw;flex:none}
 .ph b{font-size:max(16px,1.5vw);font-weight:800;letter-spacing:-.02em}
 .ph span{font-size:max(13px,1.1vw);color:var(--mute);font-weight:600}
@@ -38,8 +37,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .grid{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 .6vw .6vw;border:1px solid var(--line);border-radius:.4vw;overflow:hidden;background:var(--line);gap:1px}
 .wk{flex:1;min-height:0;position:relative;background:#fff}
 .cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)}
-.d{background:#fff;min-width:0;min-height:0;overflow:hidden;padding:.15vw .25vw;position:relative}
-.d.o{background:#f7f9fb}
+.d{background:#f8fafc;min-width:0;min-height:0;overflow:hidden;padding:.15vw .25vw;position:relative}
+.d.o{background:#e9edf3}
 .d.hol{background:#fdeeed}
 .hl{font-size:max(9px,.68vw);font-weight:700;color:var(--sun);margin-left:.3vw}
 .d.o .n{opacity:.4}
@@ -54,7 +53,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .c{font-size:max(10px,.78vw);font-weight:700;line-height:var(--rh);height:var(--rh);padding:0 .35vw;margin:0 1px;border-radius:.25vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .c.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
 .c.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
-.c.self{background:var(--self-bg);color:var(--self-fg);font-weight:600}
+.c.self{background:var(--self-bg);color:var(--self-fg);font-weight:700}
 .c.ib{background:var(--ib-bg);color:#fff}
 .c.fat{background:var(--fat-bg);color:#fff}
 .msg{margin:auto;text-align:center;color:var(--mute);font-size:max(13px,1vw);padding:2vw}
@@ -69,7 +68,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 <div class="top">
   <h1>시험일정 · A동 / B동</h1>
   <div class="nav"><button id="prev">‹</button><button id="today">오늘</button><button id="next">›</button></div>
-  <div class="legend"><span class="lg self">자체 · 완성검사</span><span class="lg ib">입회</span><span class="lg fat">FAT</span></div>
+  <div class="legend"><span class="lg self">자체 · 완성검사</span><span class="lg fat">입회 · FAT</span></div>
 </div>
 <div class="wrap">
   <section class="pn" id="pnA"></section>
@@ -85,7 +84,7 @@ const SIDES=[
 /* 제목에 이 키워드가 있는 일정만 표시. 위에서부터 우선순위 (FAT > 입회 > 자체/완성검사) */
 const KINDS=[
   {cls:'fat',re:/FAT/i},
-  {cls:'ib', re:/입회/},
+  {cls:'fat',re:/입회/},
   {cls:'self',re:/자체|완성\s*검사/}
 ];
 const MAXCHIP=5, POLL_MS=5*60*1000, IDLE_RESET_MS=10*60*1000;
