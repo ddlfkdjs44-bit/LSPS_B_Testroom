@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시험일정 모니터</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--nh:max(20px,1.5vw);--rh:max(16px,1.3vw);--rg:max(2px,.15vw);
+  --bg:#eef1f5;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#dde3ea;
+  --sun:#d6382f;--sat:#1f6fd6;
+  --self-bg:#e3e7ec;--self-fg:#2b3642;
+  --ib-bg:#1f6fd6;--fat-bg:#d6382f;
+  --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:1.2vw;padding:.7vw 1.2vw;flex:none}
+.top h1{font-size:max(15px,1.15vw);font-weight:800;letter-spacing:-.02em}
+.legend{display:flex;gap:.6vw;margin-left:auto;align-items:center}
+.lg{font-size:max(12px,.85vw);font-weight:700;padding:.25vw .7vw;border-radius:.4vw}
+.lg.self{background:var(--self-bg);color:var(--self-fg)}
+.lg.ib{background:var(--ib-bg);color:#fff}
+.lg.fat{background:var(--fat-bg);color:#fff}
+.nav{display:flex;gap:.4vw}
+.nav button{font:inherit;font-weight:700;font-size:max(12px,.85vw);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.4vw;padding:.3vw .8vw;cursor:pointer}
+.nav button:hover{background:#f3f6f9}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.8vw;padding:0 1.2vw 1.2vw}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:.8vw;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.ph{display:flex;align-items:baseline;gap:.8vw;padding:.7vw 1vw .4vw;flex:none}
+.ph b{font-size:max(16px,1.5vw);font-weight:800;letter-spacing:-.02em}
+.ph span{font-size:max(13px,1.1vw);color:var(--mute);font-weight:600}
+.ph i{margin-left:auto;font-style:normal;font-size:max(10px,.7vw);color:var(--mute)}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);flex:none;padding:0 .6vw}
+.dow div{text-align:center;font-size:max(11px,.8vw);font-weight:700;color:var(--mute);padding:.2vw 0}
+.dow div:first-child{color:var(--sun)}.dow div:last-child{color:var(--sat)}
+.grid{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 .6vw .6vw;border:1px solid var(--line);border-radius:.4vw;overflow:hidden;background:var(--line);gap:1px}
+.wk{flex:1;min-height:0;position:relative;background:#fff}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)}
+.d{background:#fff;min-width:0;min-height:0;overflow:hidden;padding:.15vw .25vw;position:relative}
+.d.o{background:#f7f9fb}
+.d.hol{background:#fdeeed}
+.hl{font-size:max(9px,.68vw);font-weight:700;color:var(--sun);margin-left:.3vw}
+.d.o .n{opacity:.4}
+.n{font-size:max(11px,.85vw);font-weight:700;line-height:1.1}
+.d:nth-child(7n+1) .n{color:var(--sun)}
+.d:nth-child(7n) .n{color:var(--sat)}
+.d.today{box-shadow:inset 0 0 0 2px var(--ink);background:#fffdf3}
+.d.hol .n{color:var(--sun)}
+.d.today .n .dn{background:var(--ink);color:#fff;border-radius:.3vw;padding:0 .35vw;display:inline-block}
+.more{position:absolute;left:.25vw;bottom:.1vw;font-size:max(9px,.65vw);color:var(--mute);font-weight:700}
+.bars{position:absolute;left:0;right:0;bottom:0;top:var(--nh);display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:var(--rh);row-gap:var(--rg);pointer-events:none;padding:0 1px}
+.c{font-size:max(10px,.78vw);font-weight:700;line-height:var(--rh);height:var(--rh);padding:0 .35vw;margin:0 1px;border-radius:.25vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.c.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.c.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.c.self{background:var(--self-bg);color:var(--self-fg);font-weight:600}
+.c.ib{background:var(--ib-bg);color:#fff}
+.c.fat{background:var(--fat-bg);color:#fff}
+.msg{margin:auto;text-align:center;color:var(--mute);font-size:max(13px,1vw);padding:2vw}
+.lf{display:flex;flex-direction:column;gap:.6vw;width:min(22vw,320px);margin:auto}
+.lf input{font:inherit;font-size:max(13px,1vw);padding:.6vw .8vw;border:1px solid var(--line);border-radius:.4vw}
+.lf button{font:inherit;font-weight:800;font-size:max(13px,1vw);padding:.6vw;border:0;border-radius:.4vw;background:var(--ink);color:#fff;cursor:pointer}
+.lf small{color:var(--sun);min-height:1.2em;font-size:max(11px,.8vw)}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;grid-auto-rows:minmax(60vh,1fr);overflow:auto}body{overflow:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>시험일정 · A동 / B동</h1>
+  <div class="nav"><button id="prev">‹</button><button id="today">오늘</button><button id="next">›</button></div>
+  <div class="legend"><span class="lg self">자체 · 완성검사</span><span class="lg ib">입회</span><span class="lg fat">FAT</span></div>
+</div>
+<div class="wrap">
+  <section class="pn" id="pnA"></section>
+  <section class="pn" id="pnB"></section>
+</div>
+
+<script>
+/* ===== 설정 ===== */
+const SIDES=[
+  {key:'A',el:'pnA',name:'A동',sub:'배전팀',url:'https://qrxeqerwfzqjlwhywvja.supabase.co',anon:'sb_publishable_FLIMPJysyaNYlgCnixQsvg_ve5r1oXk'},
+  {key:'B',el:'pnB',name:'B동',sub:'',url:'https://gitpmhmdrvrjwufeiwcb.supabase.co',anon:'sb_publishable_9vWgYrVC4iSQRx-qPKwQyg_DpfZ31Pk'}
+];
+/* 제목에 이 키워드가 있는 일정만 표시. 위에서부터 우선순위 (FAT > 입회 > 자체/완성검사) */
+const KINDS=[
+  {cls:'fat',re:/FAT/i},
+  {cls:'ib', re:/입회/},
+  {cls:'self',re:/자체|완성\s*검사/}
+];
+const MAXCHIP=5, POLL_MS=5*60*1000, IDLE_RESET_MS=10*60*1000;
+
+/* 사내 공휴일 (일정 앱과 동일) */
+const HOLIDAYS={
+  '2026-01-01':'신정',
+  '2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
+  '2026-03-01':'삼일절','2026-03-02':'삼일절 대체','2026-03-31':'창립기념일',
+  '2026-05-01':'근로자의날','2026-05-05':'어린이날',
+  '2026-05-24':'부처님오신날','2026-05-25':'부처님오신날 대체',
+  '2026-06-03':'지방선거','2026-06-06':'현충일',
+  '2026-07-17':'제헌절',
+  '2026-08-15':'광복절','2026-08-17':'광복절 대체',
+  '2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴',
+  '2026-10-03':'개천절','2026-10-05':'개천절 대체','2026-10-09':'한글날',
+  '2026-12-25':'성탄절',
+  '2027-01-01':'신정',
+  '2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'설날 대체',
+  '2027-03-01':'삼일절',
+  '2027-05-01':'근로자의날','2027-05-05':'어린이날',
+  '2027-05-13':'부처님오신날',
+  '2027-06-06':'현충일',
+  '2027-07-17':'제헌절','2027-07-19':'제헌절 대체',
+  '2027-08-15':'광복절','2027-08-16':'광복절 대체',
+  '2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴',
+  '2027-10-03':'개천절','2027-10-04':'개천절 대체','2027-10-09':'한글날','2027-10-11':'한글날 대체',
+  '2027-12-25':'성탄절','2027-12-27':'성탄절 대체',
+};
+
+/* ===== 상태 ===== */
+let view=new Date();view.setDate(1);
+let lastTouch=Date.now();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function kindOf(e){const t=e.title||'';return KINDS.find(k=>k.re.test(t))||null;}
+function isLeave(e,projects){
+  if(e.leave||e.leaveRequestId)return true;
+  const p=e.projectId?projects.find(x=>x.id===e.projectId):null;
+  return !!(p&&p.name==='휴가');
+}
+
+SIDES.forEach(s=>{
+  s.sb=window.supabase.createClient(s.url,s.anon);
+  s.events=[];s.projects=[];s.ready=false;s.updated=null;s.err='';
+  s.root=document.getElementById(s.el);
+});
+
+async function load(s){
+  try{
+    const {data:{session}}=await s.sb.auth.getSession();
+    if(!session){s.ready=false;s.needLogin=true;return render(s);}
+    s.needLogin=false;
+    const {data:row,error}=await s.sb.from('schedule_data').select('payload').eq('id','main').single();
+    if(error)throw error;
+    const p=(row&&row.payload)||{};
+    s.projects=p.projects||[];
+    s.events=(p.events||[]).filter(e=>e.date&&!isLeave(e,s.projects)&&kindOf(e));
+    s.ready=true;s.err='';s.updated=new Date();
+    subscribe(s);
+  }catch(err){s.err=(err&&err.message)||String(err);}
+  render(s);
+}
+function subscribe(s){
+  if(s.sub)return;
+  s.sub=s.sb.channel('mon_'+s.key).on('postgres_changes',{event:'UPDATE',schema:'public',table:'schedule_data',filter:'id=eq.main'},()=>load(s)).subscribe();
+}
+
+function loginForm(s){
+  s.root.innerHTML=`<div class="ph"><b>${s.name}</b><span>${s.sub}</span></div>
+  <form class="lf" autocomplete="on"><input type="email" name="email" placeholder="이메일" required><input type="password" name="pw" placeholder="비밀번호" required><button>로그인</button><small></small></form>`;
+  s.root.querySelector('form').onsubmit=async ev=>{
+    ev.preventDefault();
+    const f=ev.target,msg=f.querySelector('small');msg.textContent='';
+    const {error}=await s.sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+    if(error){msg.textContent='로그인 실패: 이메일/비밀번호 확인';return;}
+    load(s);
+  };
+}
+
+function render(s){
+  if(s.needLogin&&!s.ready)return loginForm(s);
+  const y=view.getFullYear(),m=view.getMonth();
+  const first=new Date(y,m,1),start=new Date(first);start.setDate(1-first.getDay());
+  const weeks=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
+  const today=ymd(new Date());
+  const cap=s.cap||4;
+  let html='';
+  for(let w=0;w<weeks;w++){
+    const ws=new Date(start);ws.setDate(start.getDate()+w*7);
+    const days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(ws.getDate()+i);return d;});
+    const wsK=ymd(days[0]),weK=ymd(days[6]);
+    let segs=[];
+    s.events.forEach(e=>{
+      const st=e.date,en=e.endDate||e.date;
+      if(en<wsK||st>weK)return;
+      const a=st<wsK?0:days.findIndex(d=>ymd(d)===st);
+      const b=en>weK?6:days.findIndex(d=>ymd(d)===en);
+      segs.push({e,a,b,cl:st<wsK,cr:en>weK,k:KINDS.indexOf(kindOf(e))});
+    });
+    segs.sort((x,y)=>x.k-y.k||x.a-y.a||(y.b-y.a)-(x.b-x.a));
+    const lanes=[];const hid=Array(7).fill(0);
+    segs.forEach(sg=>{
+      let l=0;for(;;l++){const used=lanes[l]=lanes[l]||[];if(!used.some(u=>!(sg.b<u.a||sg.a>u.b))){used.push(sg);break;}}
+      sg.l=l;
+    });
+    const shownSegs=segs.filter(sg=>sg.l<cap);
+    segs.filter(sg=>sg.l>=cap).forEach(sg=>{for(let i=sg.a;i<=sg.b;i++)hid[i]++;});
+    html+=`<div class="wk"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
+      return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]?' hol':''}"><div class="n"><span class="dn">${d.getDate()}</span>${HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
+      shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
+  }
+  const upd=s.updated?`${pad(s.updated.getHours())}:${pad(s.updated.getMinutes())} 갱신`:'';
+  s.root.innerHTML=`<div class="ph"><b>${s.name}</b><span>${y}년 ${m+1}월</span><i>${s.err?'⚠ '+esc(s.err):upd}</i></div>
+    <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="grid">${html}</div>`;
+  /* 칸 높이에 맞춰 표시 가능한 줄 수 계산 (+N건 자리 1줄 확보) */
+  const wk=s.root.querySelector('.wk');
+  if(wk&&!s._m){
+    const cs=getComputedStyle(document.documentElement);
+    const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--nh)';wk.appendChild(probe);const nh=probe.offsetHeight;
+    probe.style.height='var(--rh)';const rh=probe.offsetHeight;probe.style.height='var(--rg)';const rg=probe.offsetHeight;probe.remove();
+    const c=Math.max(1,Math.floor((wk.clientHeight-nh-rh*0.9)/(rh+rg)));
+    if(c!==s.cap){s.cap=c;s._m=true;render(s);s._m=false;}
+  }
+}
+
+const renderAll=()=>SIDES.forEach(render);
+const bump=()=>{lastTouch=Date.now();};
+document.getElementById('prev').onclick=()=>{view.setMonth(view.getMonth()-1);bump();renderAll();};
+document.getElementById('next').onclick=()=>{view.setMonth(view.getMonth()+1);bump();renderAll();};
+document.getElementById('today').onclick=()=>{view=new Date();view.setDate(1);bump();renderAll();};
+
+SIDES.forEach(load);
+setInterval(()=>SIDES.forEach(s=>{if(s.ready)load(s);}),POLL_MS);
+/* 날짜가 바뀌거나 오래 방치되면 이번 달로 복귀 */
+setInterval(()=>{
+  const now=new Date();
+  if(Date.now()-lastTouch>IDLE_RESET_MS&&(view.getMonth()!==now.getMonth()||view.getFullYear()!==now.getFullYear())){view=new Date();view.setDate(1);}
+  renderAll();
+},60*1000);
+</script>
+</body>
+</html>
