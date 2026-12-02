@@ -7,10 +7,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--nh:max(20px,1.5vw);--rh:max(16px,1.3vw);--rg:max(2px,.15vw);
-  --bg:#c9d3e0;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#aebacb;
-  --sun:#d6382f;--sat:#1f6fd6;
-  --self-bg:#5d7189;--self-fg:#fff;
-  --ib-bg:#1f6fd6;--fat-bg:#d6382f;
+  --bg:#e6edf6;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#c9d4e2;
+  --sun:#b9625c;--sat:#6f86a8;
+  --self-bg:#d3e2f6;--self-fg:#14304f;--self-bar:#3b78c4;
+  --ib-bg:#1f6fd6;--fat-bg:#e8590c;
   --font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
@@ -20,13 +20,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .top h1{font-size:max(15px,1.15vw);font-weight:800;letter-spacing:-.02em}
 .legend{display:flex;gap:.6vw;margin-left:auto;align-items:center}
 .lg{font-size:max(12px,.85vw);font-weight:700;padding:.25vw .7vw;border-radius:.4vw}
-.lg.self{background:var(--self-bg);color:var(--self-fg)}
+.lg.self{background:var(--self-bg);color:var(--self-fg);box-shadow:inset .25vw 0 0 var(--self-bar)}
 .lg.fat{background:var(--fat-bg);color:#fff}
 .nav{display:flex;gap:.4vw}
 .nav button{font:inherit;font-weight:700;font-size:max(12px,.85vw);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.4vw;padding:.3vw .8vw;cursor:pointer}
 .nav button:hover{background:#f3f6f9}
 .wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.8vw;padding:0 1.2vw 1.2vw}
-.pn{background:var(--panel);border:1px solid #9fadc0;box-shadow:0 .3vw 1vw rgba(30,50,80,.18);border-radius:.8vw;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.pn{background:var(--panel);border:1px solid #d3dce8;box-shadow:0 .2vw .8vw rgba(40,70,110,.10);border-radius:.8vw;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .ph{display:flex;align-items:baseline;gap:.8vw;padding:.7vw 1vw .4vw;flex:none}
 .ph b{font-size:max(16px,1.5vw);font-weight:800;letter-spacing:-.02em}
 .ph span{font-size:max(13px,1.1vw);color:var(--mute);font-weight:600}
@@ -37,11 +37,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .grid{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 .6vw .6vw;border:1px solid var(--line);border-radius:.4vw;overflow:hidden;background:var(--line);gap:1px}
 .wk{flex:1;min-height:0;position:relative;background:#fff}
 .cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)}
-.d{background:#f8fafc;min-width:0;min-height:0;overflow:hidden;padding:.15vw .25vw;position:relative}
-.d.o{background:#e9edf3}
+.d{background:#fcfdff;min-width:0;min-height:0;overflow:hidden;padding:.15vw .25vw;position:relative}
+.d.o{background:#f0f3f8}
+.d:nth-child(7n+1):not(.o):not(.hol):not(.today),.d:nth-child(7n):not(.o):not(.today){background:#f5f8fc}
 .d.past .n{opacity:.4}
-.d.past{background:#eef1f6}
-.d.hol{background:#fdeeed}
+.d.past{background:#f3f5f9}
+.d.hol{background:#f6ebea}
 .hl{font-size:max(9px,.68vw);font-weight:700;color:var(--sun);margin-left:.3vw}
 .d.o .n{opacity:.4}
 .n{font-size:max(11px,.85vw);font-weight:700;line-height:1.1}
@@ -56,7 +57,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .c.two{display:block;max-height:100%;white-space:normal;line-height:1.14;height:100%;padding-top:.08vw;word-break:keep-all;overflow-wrap:anywhere;font-size:max(9.5px,.72vw)}
 .c.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
 .c.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
-.c.self{background:var(--self-bg);color:var(--self-fg);font-weight:700}
+.c.self{background:var(--self-bg);color:var(--self-fg);font-weight:700;box-shadow:inset .28vw 0 0 var(--self-bar),inset 0 0 0 1px #9fbbe0;padding-left:.7vw}
+.c.self.cl{box-shadow:inset 0 0 0 1px #9fbbe0;padding-left:.35vw}
 .c.ib{background:var(--ib-bg);color:#fff}
 .c.fat{background:var(--fat-bg);color:#fff}
 .msg{margin:auto;text-align:center;color:var(--mute);font-size:max(13px,1vw);padding:2vw}
@@ -65,6 +67,17 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .lf button{font:inherit;font-weight:800;font-size:max(13px,1vw);padding:.6vw;border:0;border-radius:.4vw;background:var(--ink);color:#fff;cursor:pointer}
 .lf small{color:var(--sun);min-height:1.2em;font-size:max(11px,.8vw)}
 @media (max-width:900px){.wrap{grid-template-columns:1fr;grid-auto-rows:minmax(60vh,1fr);overflow:auto}body{overflow:auto}}
+
+.c.done{opacity:.42;filter:saturate(.6)}
+.wk.cur::before{content:'';position:absolute;left:0;top:0;bottom:0;width:.28vw;background:#14304f;z-index:3}
+.n{font-size:max(12px,.95vw)}
+.d.today{box-shadow:inset 0 0 0 2px #14304f;background:#eaf1fb}
+.d.today .n .dn{background:#14304f;color:#fff;border-radius:999px;padding:0 .5vw}
+.top .nav,.top .legend{transition:opacity .3s}
+.top .nav{opacity:.4}.top .nav:hover{opacity:1}
+.ph b{font-size:max(18px,1.8vw)}
+.ph span{font-size:max(14px,1.3vw)}
+.dow div{font-size:max(12px,.9vw)}
 </style>
 </head>
 <body>
@@ -202,9 +215,9 @@ function render(s){
     });
     const shownSegs=segs.filter(sg=>sg.l+sg.h<=cap);
     segs.filter(sg=>sg.l+sg.h>cap).forEach(sg=>{for(let i=sg.a;i<=sg.b;i++)hid[i]++;});
-    html+=`<div class="wk"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
+    html+=`<div class="wk${(wsK<=today&&today<=weK)?' cur':''}"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
       return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]?' hol':''}${k<today?' past':''}"><div class="n"><span class="dn">${d.getDate()}</span>${HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
-      shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${sg.h>1?' two':''}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}/span ${sg.h}" data-k="${esc(sg.e.id||sg.e.title+sg.e.date)}" data-span="${sg.b-sg.a+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
+      shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${(sg.e.endDate||sg.e.date)<today?' done':''}${sg.h>1?' two':''}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}/span ${sg.h}" data-k="${esc(sg.e.id||sg.e.title+sg.e.date)}" data-span="${sg.b-sg.a+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
   }
   const upd=s.updated?`${pad(s.updated.getHours())}:${pad(s.updated.getMinutes())} 갱신`:'';
   s.root.innerHTML=`<div class="ph"><b>${s.name}</b><span>${y}년 ${m+1}월</span><i>${s.err?'⚠ '+esc(s.err):upd}</i></div>
