@@ -102,7 +102,7 @@ const KINDS=[
   {cls:'fat',re:/입회/},
   {cls:'self',re:/자체|완성\s*검사/}
 ];
-const MAXCHIP=5, POLL_MS=5*60*1000, IDLE_RESET_MS=10*60*1000;
+const MAXCHIP=5, POLL_MS=60*1000, IDLE_RESET_MS=10*60*1000;
 
 /* 사내 공휴일 (일정 앱과 동일) */
 const HOLIDAYS={
@@ -146,7 +146,8 @@ function isLeave(e,projects){
 
 SIDES.forEach(s=>{
   s.sb=window.supabase.createClient(s.url,s.anon);
-  s.events=[];s.projects=[];s.ready=false;s.updated=null;s.err='';
+  s.events=[];s.projects=[];s.ready=false;s.updated=null;s.err='';s.rt='';
+  s.sb.auth.onAuthStateChange((ev,sess)=>{if(sess){try{s.sb.realtime.setAuth(sess.access_token);}catch(_){}}});
   s.root=document.getElementById(s.el);
 });
 
@@ -155,6 +156,7 @@ async function load(s){
     const {data:{session}}=await s.sb.auth.getSession();
     if(!session){s.ready=false;s.needLogin=true;return render(s);}
     s.needLogin=false;
+    try{s.sb.realtime.setAuth(session.access_token);}catch(_){}
     const {data:row,error}=await s.sb.from('schedule_data').select('payload').eq('id','main').single();
     if(error)throw error;
     const p=(row&&row.payload)||{};
@@ -166,8 +168,8 @@ async function load(s){
   render(s);
 }
 function subscribe(s){
-  if(s.sub)return;
-  s.sub=s.sb.channel('mon_'+s.key).on('postgres_changes',{event:'UPDATE',schema:'public',table:'schedule_data',filter:'id=eq.main'},()=>load(s)).subscribe();
+  if(s.chan)return;
+  s.chan=s.sb.channel('mon_'+s.key).on('postgres_changes',{event:'UPDATE',schema:'public',table:'schedule_data',filter:'id=eq.main'},()=>load(s)).subscribe(st=>{s.rt=st;render(s);});
 }
 
 function loginForm(s){
@@ -223,7 +225,7 @@ function render(s){
       return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]&&d.getMonth()===m?' hol':''}${k<today&&d.getMonth()===m?' past':''}"><div class="n">${d.getMonth()!==m?'':`<span class="dn">${d.getDate()}</span>`}${d.getMonth()!==m?'':HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
       shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${(sg.e.endDate||sg.e.date)<today?' done':''}${sg.h>1?' two':''}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}/span ${sg.h}" data-k="${esc(sg.e.id||sg.e.title+sg.e.date)}" data-span="${sg.b-sg.a+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
   }
-  const upd=s.updated?`${pad(s.updated.getHours())}:${pad(s.updated.getMinutes())} 갱신`:'';
+  const upd=(s.updated?`${pad(s.updated.getHours())}:${pad(s.updated.getMinutes())} 갱신`:'')+(s.rt==='SUBSCRIBED'?' · 실시간 ●':' · 1분마다 확인');
   s.root.innerHTML=`<div class="ph"><b>${s.name}</b><span>${y}년 ${m+1}월</span><i>${s.err?'⚠ '+esc(s.err):upd}</i></div>
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid">${html}</div>`;
