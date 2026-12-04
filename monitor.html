@@ -190,7 +190,6 @@ function render(s){
   const first=new Date(y,m,1),start=new Date(first);start.setDate(1-first.getDay());
   const weeks=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
   const today=ymd(new Date());
-  const cap=s.cap||4;
   let html='';
   for(let w=0;w<weeks;w++){
     const ws=new Date(start);ws.setDate(start.getDate()+w*7);
@@ -219,9 +218,11 @@ function render(s){
       for(let k=0;k<sg.h;k++)(lanes[l+k]=lanes[l+k]||[]).push(sg);
       sg.l=l;
     });
+    const cap=(s.caps&&s.caps[w])||99;
+    const need=lanes.length;
     const shownSegs=segs.filter(sg=>sg.l+sg.h<=cap);
     segs.filter(sg=>sg.l+sg.h>cap).forEach(sg=>{for(let i=sg.a;i<=sg.b;i++)hid[i]++;});
-    html+=`<div class="wk${(wsK<=today&&today<=weK)?' cur':''}"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
+    html+=`<div class="wk${(wsK<=today&&today<=weK)?' cur':''}" style="flex:1 1 calc(var(--nh) + ${need} * (var(--rh) + var(--rg)) + var(--rh) * .9)"><div class="cells">`+days.map((d,i)=>{const k=ymd(d);
       return `<div class="d${d.getMonth()!==m?' o':''}${k===today?' today':''}${HOLIDAYS[k]&&d.getMonth()===m?' hol':''}${k<today&&d.getMonth()===m?' past':''}"><div class="n">${d.getMonth()!==m?'':`<span class="dn">${d.getDate()}</span>`}${d.getMonth()!==m?'':HOLIDAYS[k]?`<span class="hl">${HOLIDAYS[k]}</span>`:''}</div>${hid[i]?`<div class="more">+${hid[i]}건</div>`:''}</div>`;}).join('')+`</div><div class="bars">`+
       shownSegs.map(sg=>`<div class="c ${kindOf(sg.e).cls}${(sg.e.endDate||sg.e.date)<today?' done':''}${sg.h>1?' two':''}${sg.cl?' cl':''}${sg.cr?' cr':''}" style="grid-column:${sg.a+1}/${sg.b+2};grid-row:${sg.l+1}/span ${sg.h}" data-k="${esc(sg.e.id||sg.e.title+sg.e.date)}" data-span="${sg.b-sg.a+1}" title="${esc(sg.e.title)}">${sg.cl?'‹ ':''}${esc(sg.e.title)}${sg.cr?' ›':''}</div>`).join('')+`</div></div>`;
   }
@@ -230,13 +231,13 @@ function render(s){
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid">${html}</div>`;
   /* 칸 높이에 맞춰 표시 가능한 줄 수 계산 (+N건 자리 1줄 확보) */
-  const wk=s.root.querySelector('.wk');
-  if(wk&&!s._m){
-    const cs=getComputedStyle(document.documentElement);
+  const wks=[...s.root.querySelectorAll('.wk')];
+  if(wks.length&&!s._m){
+    const wk=wks[0];
     const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--nh)';wk.appendChild(probe);const nh=probe.offsetHeight;
     probe.style.height='var(--rh)';const rh=probe.offsetHeight;probe.style.height='var(--rg)';const rg=probe.offsetHeight;probe.remove();
-    const c=Math.max(1,Math.floor((wk.clientHeight-nh-rh*0.9)/(rh+rg)));
-    if(c!==s.cap){s.cap=c;s._m=true;render(s);s._m=false;return;}
+    const caps=wks.map(w=>Math.max(1,Math.floor((w.clientHeight-nh-rh*0.9)/(rh+rg))));
+    if(JSON.stringify(caps)!==JSON.stringify(s.caps)){s.caps=caps;s._m=true;render(s);s._m=false;return;}
   }
   if(!s._w){
     let ch=false;
