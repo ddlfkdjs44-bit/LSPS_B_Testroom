@@ -6,7 +6,7 @@
 <title>시험일정 모니터</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--nh:max(20px,1.5vw);--rh:max(16px,1.3vw);--rg:max(2px,.15vw);
+:root{--nh:max(20px,1.5vw);--rh:max(15px,1.15vw);--rg:max(2px,.15vw);
   --bg:#e6edf6;--panel:#fff;--ink:#16202b;--mute:#6b7785;--line:#c9d4e2;
   --sun:#b9625c;--sat:#6f86a8;
   --self-bg:#d3e2f6;--self-fg:#14304f;--self-bar:#3b78c4;
@@ -53,8 +53,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidd
 .d.today .n .dn{background:var(--ink);color:#fff;border-radius:.3vw;padding:0 .35vw;display:inline-block}
 .more{position:absolute;left:.25vw;bottom:.1vw;font-size:max(9px,.65vw);color:var(--mute);font-weight:700}
 .bars{position:absolute;left:0;right:0;bottom:0;top:var(--nh);display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:var(--rh);row-gap:var(--rg);pointer-events:none;padding:0 1px}
-.c{font-size:max(10px,.78vw);font-weight:700;line-height:var(--rh);height:var(--rh);padding:0 .35vw;margin:0 1px;border-radius:.25vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.c.two{display:block;max-height:100%;white-space:normal;line-height:1.14;height:100%;padding-top:.08vw;word-break:keep-all;overflow-wrap:anywhere;font-size:max(9.5px,.72vw)}
+.c{font-size:max(9.5px,.64vw);font-weight:700;line-height:var(--rh);height:var(--rh);padding:0 .35vw;margin:0 1px;border-radius:.25vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.c.two{display:block;max-height:100%;white-space:normal;line-height:1.14;height:100%;padding-top:.06vw;word-break:keep-all;overflow-wrap:anywhere;font-size:max(9px,.6vw)}
 .c.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
 .c.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
 .c.self{background:var(--self-bg);color:var(--self-fg);font-weight:700;box-shadow:inset .28vw 0 0 var(--self-bar),inset 0 0 0 1px #9fbbe0;padding-left:.7vw}
