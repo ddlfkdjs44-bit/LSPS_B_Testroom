@@ -146,6 +146,7 @@
   .chip.toggle-archived{border-style:dashed;color:var(--ink-soft);background:transparent;box-shadow:none;font-size:12px;}
   .chip.add:hover{color:var(--accent);}
   .io-btns{display:flex;gap:7px;}
+  #vt-assign,#vt-punch,#vt-wr{display:none !important;}
   /* ── 역할별 화면 제어 (팀원: 캘린더 조작·집계 숨김 / 업무분장은 팀원도 볼 수 있음) ── */
   body[data-role="member"] #imp-wrap,body[data-role="member"] .btn-primary,
   body[data-role="member"] .proj-bar .chip.add,body[data-role="member"] .proj-bar .edit{display:none !important;}
@@ -1594,7 +1595,6 @@ const GUIDE=[
   {k:'＋', t:'<b>일정 추가</b> — 캘린더 빈 날짜를 클릭하거나 [+ 새 일정] 버튼을 누르세요.'},
   {k:'✎', t:'<b>프로젝트 편집</b> — 프로젝트 칩의 ✎를 눌러 이름과 <b>색상(프리셋·커스텀)</b>을 바꿉니다.'},
   {k:'☑', t:'<b>할일 관리</b> — 일정을 열어 할일을 추가하고 우선순위·상태를 지정합니다.'},
-  {k:'📌', t:'<b>업무분장</b> — [업무분장] 탭 맨 오른쪽에서 할일을 만들고, 파트장은 카드를 팀원 칸으로 드래그해 배정합니다. 배정받은 사람은 ✓로 완료 처리하고, 오른쪽 패널에서 전체 진행률과 "완료한 업무 보기"를 확인하세요.'},
   {k:'🔖', t:'<b>기타 기능 · ITP 번호대장</b> — [기타 기능] 탭에서 ITP 번호(LTTD-연도-K순번)를 발급·조회합니다. 순번은 연도별로 자동 관리되고, 매년 K001부터 다시 시작돼요.'},
   {k:'🏖', t:'<b>휴가</b> — [휴가] 탭에 입사일을 넣으면 연차 발생·사용·잔여를 자동 계산. 일정 모달에서 ‘휴가로 집계’를 켜 연차/반차/시간연차를 지정하세요.'},
   {k:'📝', t:'<b>메모</b> — [메모] 탭에서 <b>전체</b>(큰 한 칸, 기본)와 <b>날짜별</b>을 전환합니다. 날짜별은 날짜를 추가하면 카드가 하나씩 생겨 한 화면에 여러 날짜 메모가 함께 보여요.'},
@@ -1882,6 +1882,7 @@ function setView(v){
     if(v==='leave'||v==='stat')v='calendar';
     if(isMobileCal()&&v!=='calendar'&&v!=='assign'&&v!=='note'&&v!=='punch')v='calendar'; // 모바일은 캘린더 + 업무분장(조회·체크 전용)만 지원
   }
+  if(v==='assign'||v==='punch'||v==='wr')v='calendar';
   viewMode=v;
   document.body.setAttribute('data-view',v);
   document.getElementById('vt-cal').classList.toggle('on',v==='calendar');
